@@ -1,16 +1,18 @@
 <template>
-  <v-container>
-    <div class="page-header table-page-header">
-      <h1 class="text-h4">Reportes de ventas</h1>
-      <p class="text-body-2 text-medium-emphasis mt-1">
-        Consulta ventas por producto, periodo y usuario.
-      </p>
+  <v-container class="table-container">
+    <div class="page-header table-page-header page-header-responsive">
+      <div>
+        <h1 class="text-h4 text-md-h5">Reportes de ventas</h1>
+        <p class="text-body-2 text-medium-emphasis mt-1">
+          Consulta ventas por producto, periodo y usuario.
+        </p>
+      </div>
     </div>
 
     <v-card class="mb-6" variant="outlined">
       <v-card-title>Periodo del reporte</v-card-title>
       <v-card-text>
-        <v-row align="center">
+        <v-row align="center" class="filter-row-mobile">
           <v-col cols="12" sm="5" md="4">
             <v-text-field
               v-model="startDate"
@@ -22,7 +24,7 @@
           <v-col cols="12" sm="5" md="4">
             <v-text-field v-model="endDate" type="date" label="Fecha de fin" hide-details="auto" />
           </v-col>
-          <v-col cols="12" sm="2" md="4" class="d-flex flex-wrap ga-2">
+          <v-col cols="12" sm="2" md="4" class="d-flex flex-wrap ga-2 filter-actions-mobile">
             <v-btn color="primary" :loading="reportLoading" @click="applyFilters"> Aplicar </v-btn>
             <v-btn variant="outlined" :disabled="reportLoading" @click="clearFilters">
               Todo el tiempo
@@ -44,9 +46,9 @@
     </div>
 
     <template v-else-if="!reportError">
-      <v-row class="mb-2">
-        <v-col v-for="stat in summaryCards" :key="stat.label" cols="12" sm="6" md="4" lg="2">
-          <v-card height="100%" variant="tonal" color="primary">
+      <v-row class="mb-2" dense>
+        <v-col v-for="stat in summaryCards" :key="stat.label" cols="12" sm="6" md="4" lg="3">
+          <v-card height="100%" variant="tonal" color="primary" class="summary-card-mobile">
             <v-card-text>
               <div class="text-body-2 text-medium-emphasis">{{ stat.label }}</div>
               <div class="text-h5 font-weight-bold mt-2">{{ stat.value }}</div>
@@ -60,7 +62,7 @@
         <v-row>
           <v-col cols="12" lg="6">
             <v-card height="100%" variant="outlined">
-              <v-card-title class="d-flex align-center justify-space-between ga-2">
+              <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
                 <span>Ventas</span>
                 <v-select
                   v-model="salesChartPeriod"
@@ -69,6 +71,16 @@
                   density="compact"
                   hide-details
                   max-width="160"
+                  class="d-none d-sm-block"
+                  @update:model-value="refreshSalesChart"
+                />
+                <v-select
+                  v-model="salesChartPeriod"
+                  :items="periodOptions"
+                  label="Agrupar por"
+                  density="compact"
+                  hide-details
+                  class="d-sm-none w-100"
                   @update:model-value="refreshSalesChart"
                 />
               </v-card-title>
@@ -93,7 +105,7 @@
           </v-col>
           <v-col cols="12" lg="6">
             <v-card height="100%" variant="outlined">
-              <v-card-title class="d-flex align-center justify-space-between ga-2">
+              <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
                 <span>Compras</span>
                 <v-select
                   v-model="purchaseChartPeriod"
@@ -102,6 +114,16 @@
                   density="compact"
                   hide-details
                   max-width="160"
+                  class="d-none d-sm-block"
+                  @update:model-value="refreshPurchaseChart"
+                />
+                <v-select
+                  v-model="purchaseChartPeriod"
+                  :items="periodOptions"
+                  label="Agrupar por"
+                  density="compact"
+                  hide-details
+                  class="d-sm-none w-100"
                   @update:model-value="refreshPurchaseChart"
                 />
               </v-card-title>
@@ -118,7 +140,7 @@
                 >
                   No hay compras para este periodo.
                 </p>
-                <div v-else style="height: 320px">
+                <div v-else class="chart-container-mobile" style="height: 320px">
                   <Bar :data="purchaseChartData" :options="purchaseChartOptions" />
                 </div>
               </v-card-text>
@@ -153,7 +175,7 @@
                 >
                   No hay ventas para mostrar en este periodo.
                 </p>
-                <div v-else style="height: 320px">
+                <div v-else class="chart-container-mobile" style="height: 320px">
                   <Line :data="salesTrendChartData" :options="salesTrendChartOptions" />
                 </div>
               </v-card-text>
@@ -163,16 +185,25 @@
       </section>
 
       <v-card class="mb-6" variant="outlined">
-        <v-card-title class="d-flex align-center justify-space-between ga-2">
+        <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
           <span>Ventas por producto</span>
           <v-btn
             prepend-icon="mdi-download"
             variant="outlined"
             :disabled="productRows.length === 0"
             @click="downloadProductsCsv"
+            class="d-none d-sm-block"
           >
             Descargar CSV
           </v-btn>
+          <v-btn
+            icon="mdi-download"
+            variant="outlined"
+            :disabled="productRows.length === 0"
+            @click="downloadProductsCsv"
+            class="d-sm-none"
+            aria-label="Descargar CSV"
+          />
         </v-card-title>
         <v-card-text class="pt-0">
           <p class="text-body-2 text-medium-emphasis mb-3">
@@ -183,6 +214,7 @@
             :items="productRows"
             item-value="productId"
             :items-per-page="10"
+            :mobile-breakpoint="600"
           >
             <template #item.quantity="{ value }">{{ formatQuantity(value) }}</template>
             <template #item.grossAmount="{ value }">{{ formatCurrency(value) }}</template>
@@ -198,19 +230,28 @@
       </v-card>
 
       <v-card class="mb-6" variant="outlined">
-        <v-card-title class="d-flex align-center justify-space-between ga-2">
+        <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
           <span>Historial de ventas del producto</span>
           <v-btn
             prepend-icon="mdi-download"
             variant="outlined"
             :disabled="historyLoading || historyRows.length === 0"
             @click="downloadHistoryCsv"
+            class="d-none d-sm-block"
           >
             Descargar CSV
           </v-btn>
+          <v-btn
+            icon="mdi-download"
+            variant="outlined"
+            :disabled="historyLoading || historyRows.length === 0"
+            @click="downloadHistoryCsv"
+            class="d-sm-none"
+            aria-label="Descargar CSV"
+          />
         </v-card-title>
         <v-card-text>
-          <v-row>
+          <v-row class="filter-row-mobile">
             <v-col cols="12" md="7">
               <v-select
                 v-model="selectedProductId"
@@ -246,6 +287,7 @@
             :items="historyRows"
             item-value="period"
             :items-per-page="10"
+            :mobile-breakpoint="600"
           >
             <template #item.quantity="{ value }">{{ formatQuantity(value) }}</template>
             <template #item.period="{ value }">{{ formatPeriod(value) }}</template>
@@ -262,16 +304,25 @@
       </v-card>
 
       <v-card variant="outlined">
-        <v-card-title class="d-flex align-center justify-space-between ga-2">
+        <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
           <span>Ventas por usuario / cajero</span>
           <v-btn
             prepend-icon="mdi-download"
             variant="outlined"
             :disabled="userRows.length === 0"
             @click="downloadUsersCsv"
+            class="d-none d-sm-block"
           >
             Descargar CSV
           </v-btn>
+          <v-btn
+            icon="mdi-download"
+            variant="outlined"
+            :disabled="userRows.length === 0"
+            @click="downloadUsersCsv"
+            class="d-sm-none"
+            aria-label="Descargar CSV"
+          />
         </v-card-title>
         <v-card-text class="pt-0">
           <p class="text-body-2 text-medium-emphasis mb-3">
@@ -283,6 +334,7 @@
             :items="userRows"
             item-value="username"
             :items-per-page="10"
+            :mobile-breakpoint="600"
           >
             <template #item.quantity="{ value }">{{ formatQuantity(value) }}</template>
             <template #item.grossAmount="{ value }">{{ formatCurrency(value) }}</template>
@@ -307,9 +359,9 @@
         <v-progress-circular indeterminate color="primary" />
       </div>
       <template v-else-if="!purchaseReportError">
-        <v-row class="mb-2">
+        <v-row class="mb-2" dense>
           <v-col v-for="stat in purchaseSummaryCards" :key="stat.label" cols="12" sm="6" md="4">
-            <v-card height="100%" variant="tonal" color="secondary">
+            <v-card height="100%" variant="tonal" color="secondary" class="summary-card-mobile">
               <v-card-text>
                 <div class="text-body-2 text-medium-emphasis">{{ stat.label }}</div>
                 <div class="text-h5 font-weight-bold mt-2">{{ stat.value }}</div>
@@ -324,6 +376,7 @@
             :items="purchaseProducts"
             item-value="productId"
             :items-per-page="10"
+            :mobile-breakpoint="600"
           >
             <template #item.quantity="{ value }">{{ formatQuantity(value) }}</template>
             <template #item.totalAmount="{ value }">{{ formatCurrency(value) }}</template>

@@ -1,0 +1,314 @@
+/* Global Responsive Utilities for Mobile */
+
+/* Mobile-first breakpoints matching Vuetify:
+   xs: 0-599px
+   sm: 600-959px
+   md: 960-1279px
+   lg: 1280-1919px
+   xl: 1920px+
+*/
+
+/* Hide on mobile only */
+@media (max-width: 599px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+  
+  .show-on-mobile {
+    display: inherit !important;
+  }
+  
+  .text-center-mobile {
+    text-align: center !important;
+  }
+  
+  .w-100-mobile {
+    width: 100% !important;
+  }
+  
+  .flex-column-mobile {
+    flex-direction: column !important;
+  }
+  
+  .gap-2-mobile {
+    gap: 8px !important;
+  }
+  
+  .mb-2-mobile {
+    margin-bottom: 8px !important;
+  }
+  
+  .mt-2-mobile {
+    margin-top: 8px !important;
+  }
+  
+  .pa-2-mobile {
+    padding: 8px !important;
+  }
+  
+  .px-2-mobile {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  
+  .py-2-mobile {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+/* Hide on tablet and up */
+@media (min-width: 600px) {
+  .hide-on-tablet-up {
+    display: none !important;
+  }
+  
+  .show-on-tablet-up {
+    display: inherit !important;
+  }
+}
+
+/* Tablet styles */
+@media (min-width: 600px) and (max-width: 959px) {
+  .w-100-tablet {
+    width: 100% !important;
+  }
+  
+  .flex-column-tablet {
+    flex-direction: column !important;
+  }
+}
+
+/* Desktop styles - ensure original layout is preserved */
+@media (min-width: 960px) {
+  .desktop-only {
+    display: inherit !important;
+  }
+  
+  .hide-on-desktop {
+    display: none !important;
+  }
+}
+
+/* Responsive toolbar */
+.toolbar-responsive {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 599px) {
+  .toolbar-responsive .v-toolbar-title {
+    flex: 1 1 100%;
+    margin-bottom: 8px;
+  }
+  
+  .toolbar-responsive .v-text-field {
+    flex: 1 1 100%;
+    max-width: 100% !important;
+  }
+  
+  .toolbar-responsive .v-btn {
+    flex: 0 0 auto;
+  }
+}
+
+/* Responsive data tables */
+@media (max-width: 599px) {
+  .v-data-table__wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .v-data-table table {
+    min-width: 600px;
+  }
+}
+
+/* Responsive cards */
+@media (max-width: 599px) {
+  .card-mobile-full {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    border-radius: 0 !important;
+  }
+  
+  .card-mobile-full .v-card-text {
+    padding: 16px !important;
+  }
+}
+
+/* Responsive forms */
+@media (max-width: 599px) {
+  .form-field-mobile {
+    width: 100% !important;
+    margin-bottom: 12px !important;
+  }
+  
+  .form-actions-mobile {
+    flex-direction: column-reverse !important;
+    gap: 8px !important;
+  }
+  
+  .form-actions-mobile .v-btn {
+    width: 100% !important;
+  }
+}
+
+/* Responsive dialogs */
+@media (max-width: 599px) {
+  .v-dialog__content {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+  }
+  
+  .v-dialog__content .v-card {
+    border-radius: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+}
+
+/* Responsive page headers */
+.page-header-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 599px) {
+  .page-header-responsive {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .page-header-responsive > div:first-child {
+    width: 100%;
+  }
+  
+  .page-header-responsive .v-btn {
+    width: 100%;
+    margin-top: 8px;
+  }
+}
+
+/* Responsive summary cards */
+@media (max-width: 599px) {
+  .summary-card-mobile {
+    min-height: 100px !important;
+  }
+  
+  .summary-card-mobile .text-h4 {
+    font-size: 1.5rem !important;
+  }
+  
+  .summary-card-mobile .text-h5 {
+    font-size: 1.25rem !important;
+  }
+  
+  .summary-card-mobile .v-avatar {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+/* Responsive login page */
+@media (max-width: 599px) {
+  .login-card-mobile {
+    margin: 16px !important;
+    max-width: calc(100% - 32px) !important;
+    border-radius: 16px !important;
+  }
+  
+  .login-brand-panel-mobile {
+    position: static !important;
+    margin-bottom: 24px !important;
+    justify-content: center !important;
+  }
+}
+
+/* Responsive toast */
+@media (max-width: 599px) {
+  .toast-container {
+    top: auto !important;
+    bottom: 16px !important;
+    left: 16px !important;
+    right: 16px !important;
+    max-width: none !important;
+  }
+  
+  .toast {
+    min-width: 0 !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Responsive charts */
+@media (max-width: 599px) {
+  .chart-container-mobile {
+    height: 250px !important;
+  }
+}
+
+/* Responsive filter sections */
+@media (max-width: 599px) {
+  .filter-row-mobile .v-col {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+  }
+  
+  .filter-actions-mobile {
+    flex: 1 1 100% !important;
+    justify-content: stretch !important;
+  }
+  
+  .filter-actions-mobile .v-btn {
+    flex: 1 !important;
+  }
+}
+
+/* Responsive product list in sales */
+@media (max-width: 599px) {
+  .product-list-mobile {
+    font-size: 0.75rem !important;
+    line-height: 1.4 !important;
+  }
+}
+
+/* Utility for touch targets */
+@media (max-width: 599px) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .v-btn.touch-target {
+    padding: 12px 16px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  .v-app-bar,
+  .v-navigation-drawer,
+  .v-dialog,
+  .toast-container {
+    display: none !important;
+  }
+  
+  .v-main {
+    padding-top: 0 !important;
+  }
+}

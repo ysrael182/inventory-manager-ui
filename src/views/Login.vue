@@ -59,6 +59,7 @@
   import { ref } from 'vue';
   import type { VForm } from 'vuetify/components';
   import { useToastStore } from '../store/toast';
+  import { useAuthStore } from '../store/auth';
   import { login } from '@/services/admin-users.ts';
 
   const form = ref<VForm | null>(null);
@@ -66,6 +67,7 @@
   const password = ref('');
   const valid = ref(false);
   const useToast = useToastStore();
+  const authStore = useAuthStore();
 
   const rules = {
     required: (v: string) => !!v || 'Field is required',
@@ -81,7 +83,8 @@
         const response = await login(username.value, password.value);
         console.log('Login response:', response);
         if (response.status === 200) {
-          localStorage.setItem('token', response.data.token);
+          const { token, user } = response.data;
+          authStore.setAuth(token, user);
 
           useToast.show('Login successful!', 'success');
 
@@ -174,6 +177,24 @@
 
     .login-card {
       margin: 130px 16px 24px;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .login-brand-panel {
+      position: static !important;
+      margin-bottom: 24px !important;
+      justify-content: center !important;
+    }
+    
+    .login-card {
+      margin: 16px !important;
+      max-width: calc(100% - 32px) !important;
+      border-radius: 16px !important;
+    }
+    
+    .login-page {
+      padding: 16px !important;
     }
   }
 

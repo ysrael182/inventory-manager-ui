@@ -1,6 +1,6 @@
 <template>
-  <v-form v-model="valid" @submit.prevent="onSubmit">
-    <v-text-field v-model="form.name" label="Nombre" :rules="[rules.required]" outlined dense />
+  <v-form v-model="valid" @submit.prevent="onSubmit" class="form-field-mobile">
+    <v-text-field v-model="form.name" label="Nombre" :rules="[rules.required]" outlined dense class="form-field-mobile" />
 
     <!-- Identificador -->
     <v-text-field
@@ -9,6 +9,7 @@
       :rules="[rules.required]"
       outlined
       dense
+      class="form-field-mobile"
     />
 
     <!-- Precio -->
@@ -22,6 +23,7 @@
       prefix="$"
       hint="precio de venta"
       persistent-hint
+      class="form-field-mobile"
     />
 
     <!-- Cantidad -->
@@ -32,6 +34,7 @@
       :rules="[rules.required, rules.positiveNumber]"
       outlined
       dense
+      class="form-field-mobile"
     />
 
     <!-- Tipo de unidad -->
@@ -46,6 +49,7 @@
       dense
       :loading="loadingUnits"
       no-data-text="Sin unidades"
+      class="form-field-mobile"
     />
 
     <!-- Proveedores -->
@@ -61,21 +65,21 @@
       multiple
       chips
       placeholder="Seleccionar proveedores (opcional)"
+      class="form-field-mobile"
     />
 
-    <!-- Imagen -->
-    <v-file-input v-model="form.image" label="Imagen" accept="image/*" outlined dense />
-
     <!-- Descripción -->
-    <v-textarea v-model="form.description" label="Descripción" outlined dense />
+    <v-textarea v-model="form.description" label="Descripción" outlined dense class="form-field-mobile" />
 
-    <v-btn type="button" color="secondary" variant="text" class="mt-4 mr-2" @click="onCancel"
-      >Cancelar</v-btn
-    >
-    <!-- Submit -->
-    <v-btn type="submit" color="primary" class="mt-4">
-      {{ isEditing ? 'Actualizar Producto' : 'Crear Producto' }}
-    </v-btn>
+    <div class="form-actions-mobile">
+      <v-btn type="button" color="secondary" variant="text" class="mt-4" @click="onCancel"
+        >Cancelar</v-btn
+      >
+      <!-- Submit -->
+      <v-btn type="submit" color="primary" class="mt-4">
+        {{ isEditing ? 'Actualizar Producto' : 'Crear Producto' }}
+      </v-btn>
+    </div>
   </v-form>
 </template>
 
@@ -110,7 +114,6 @@
     unitId: '' as string | number,
     providers: [] as number[],
     description: '',
-    image: null,
   });
 
   const units = ref<Unit[]>([]);
@@ -166,7 +169,6 @@
           unitId: newProduct.unitId,
           providers: newProduct.providers?.map(p => p.id) || [],
           description: newProduct.description,
-          image: null,
         };
       } else {
         resetForm();
@@ -185,7 +187,6 @@
       unitId: '' as string | number,
       providers: [] as number[],
       description: '',
-      image: null,
     };
     valid.value = false;
   }

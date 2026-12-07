@@ -1,16 +1,17 @@
 <template>
-  <v-container>
-    <div class="page-header table-page-header">
+  <v-container class="table-container">
+    <div class="page-header table-page-header page-header-responsive">
       <div>
-        <h1>Ventas</h1>
-        <p>Consulta el historial y filtra las operaciones por fecha.</p>
+        <h1 class="text-h4 text-md-h5">Ventas</h1>
+        <p class="text-body-2">Consulta el historial y filtra las operaciones por fecha.</p>
       </div>
-      <v-btn color="primary" prepend-icon="mdi-plus" to="/sales/new"> Nueva venta </v-btn>
+      <v-btn color="primary" prepend-icon="mdi-plus" to="/sales/new" class="d-none d-sm-block"> Nueva venta </v-btn>
+      <v-btn color="primary" icon="mdi-plus" to="/sales/new" class="d-sm-none" aria-label="Nueva venta" />
     </div>
     <v-card class="mb-4" variant="outlined">
       <v-card-title>Filtrar ventas por fecha</v-card-title>
       <v-card-text>
-        <v-row align="center">
+        <v-row align="center" class="filter-row-mobile">
           <v-col cols="12" sm="5" md="4">
             <v-text-field
               v-model="startDate"
@@ -22,7 +23,7 @@
           <v-col cols="12" sm="5" md="4">
             <v-text-field v-model="endDate" type="date" label="Fecha de fin" hide-details="auto" />
           </v-col>
-          <v-col cols="12" sm="2" md="4" class="d-flex flex-wrap ga-2">
+          <v-col cols="12" sm="2" md="4" class="d-flex flex-wrap ga-2 filter-actions-mobile">
             <v-btn
               color="primary"
               :disabled="Boolean(dateFilterError) || loading"
@@ -46,16 +47,16 @@
       </v-card-text>
     </v-card>
 
-    <v-data-table :headers="headers" :items="saleRows" :loading="loading" class="elevation-2">
+    <v-data-table :headers="headers" :items="saleRows" :loading="loading" class="elevation-2" :mobile-breakpoint="600">
       <template v-slot:top>
         <v-toolbar flat>
-          <v-toolbar-title>Registro de ventas</v-toolbar-title>
+          <v-toolbar-title class="d-none d-sm-block">Registro de ventas</v-toolbar-title>
           <v-spacer />
         </v-toolbar>
       </template>
 
       <template v-slot:item.productNames="{ value }">
-        <div class="product-list">{{ value }}</div>
+        <div class="product-list product-list-mobile">{{ value }}</div>
       </template>
 
       <template v-slot:item.saleDate="{ value }">
@@ -64,24 +65,28 @@
 
       <template v-slot:item.actions="{ item }">
         <v-btn
-          icon="mdi-pencil"
-          variant="text"
+          icon
+          size="small"
           color="primary"
-          aria-label="Editar venta"
           @click="editSale(item)"
-        />
+          aria-label="Editar venta"
+        >
+          <v-icon>mdi-pencil</v-icon>
+        </v-btn>
         <v-btn
-          icon="mdi-delete"
-          variant="text"
+          icon
+          size="small"
           color="error"
-          aria-label="Eliminar venta"
           :loading="deletingSaleId === item.id"
           @click="deleteSale(item.id)"
-        />
+          aria-label="Eliminar venta"
+        >
+          <v-icon>mdi-delete</v-icon>
+        </v-btn>
       </template>
     </v-data-table>
 
-    <v-dialog v-model="editDialog" max-width="800">
+    <v-dialog v-model="editDialog" max-width="800" fullscreen="sm">
       <v-card>
         <v-card-title>Editar venta</v-card-title>
         <v-card-text>
@@ -270,6 +275,10 @@
 </script>
 
 <style scoped>
+  .table-container {
+    padding-top: 16px;
+  }
+
   .product-list {
     white-space: pre-line;
   }

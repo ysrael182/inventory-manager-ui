@@ -1,11 +1,12 @@
 <template>
-  <v-form ref="form" @submit.prevent="onSubmit" style="max-height: 500px; overflow-y: auto">
+  <v-form ref="form" @submit.prevent="onSubmit" style="max-height: 500px; overflow-y: auto" class="form-field-mobile">
     <v-text-field
       v-model="sale.saleDate"
       label="Fecha de venta"
       type="date"
       :rules="[rules.required]"
       required
+      class="form-field-mobile"
     />
 
     <v-autocomplete
@@ -19,6 +20,7 @@
       return-object
       clearable
       @update:model-value="addProduct"
+      class="form-field-mobile"
     />
 
     <v-btn
@@ -26,7 +28,7 @@
       color="secondary"
       variant="text"
       prepend-icon="mdi-plus"
-      class="mb-4"
+      class="mb-4 form-field-mobile"
       @click="productDialog = true"
     >
       Agregar producto
@@ -45,18 +47,26 @@
       No hay productos disponibles para vender.
     </v-alert>
 
-    <v-card v-if="sale.products.length > 0" variant="outlined" class="pa-4 mb-4">
+    <v-card
+      v-if="sale.products.length > 0"
+      variant="outlined"
+      class="pa-4 mb-4"
+      style="background-color: #c8e6c9;"
+    >
       <div class="text-subtitle-1 mb-2 font-weight-bold">Productos seleccionados</div>
 
-      <v-row v-for="(item, index) in sale.products" :key="item.id" align="center" class="mb-2">
-        <v-col cols="12" sm="4">
-          <div class="text-body-1 font-weight-medium">{{ item.name }}</div>
-          <div class="text-caption">
-            Unidad: {{ item.unitName }} · Disponible: {{ item.availableQty }}
+      <v-row v-for="(item, index) in sale.products" :key="item.id" class="mb-3" dense>
+        <!-- First row: Product info | Quantity | Price | Line Total -->
+        <v-col cols="12" sm="4" class="d-flex align-center">
+          <div>
+            <div class="text-body-1 font-weight-medium">{{ item.name }}</div>
+            <div class="text-caption">
+              Unidad: {{ item.unitName }} · Disponible: {{ item.availableQty }}
+            </div>
           </div>
         </v-col>
 
-        <v-col cols="6" sm="3">
+        <v-col cols="12" sm="2" class="d-flex align-center">
           <v-text-field
             v-model.number="item.quantity"
             :label="`Cantidad (${item.unitName})`"
@@ -67,10 +77,13 @@
             step="1"
             density="compact"
             hide-details="auto"
+            variant="filled"
+            style="background-color: white;"
+            class="form-field-mobile"
           />
         </v-col>
 
-        <v-col cols="5" sm="3" style="display: flex; align-items: center; gap: 8px">
+        <v-col cols="12" sm="2" class="d-flex align-center">
           <v-text-field
             v-model.number="item.price"
             label="Precio"
@@ -80,43 +93,20 @@
             step="0.01"
             density="compact"
             hide-details="auto"
-            style="width: 100%"
+            variant="filled"
+            style="background-color: white;"
+            class="form-field-mobile"
           />
-          <v-chip square text>
-            <span>precio: {{ (item.quantity * item.price).toFixed(2) }}</span>
-          </v-chip>
         </v-col>
 
-        <v-col cols="11">
-          <v-alert type="warning" variant="tonal" density="compact" class="pa-2">
-            <v-checkbox
-              v-model="item.updateQty"
-              label="Ajustar inventario"
-              density="compact"
-              hide-details
-              class="inventory-adjustment-checkbox"
-            />
-            <div class="inventory-adjustment-details font-weight-medium ml-8 mt-1">
-              Stock después de guardar:
-              <span class="font-weight-bold">
-                {{ stockAfterSave(item) ?? 'no disponible' }}
-              </span>
-            </div>
-          </v-alert>
-          <v-tooltip top>
-            <template #activator>
-              <v-icon icon="mdi-information-outline"></v-icon>
-            </template>
-            <template #default>
-              <span style="white-space: nowrap"
-                >Marcado: descuenta la cantidad vendida; al editar, solo aplica la diferencia.
-                Desmarcado: el inventario no cambia.</span
-              >
-            </template>
-          </v-tooltip>
+        <v-col cols="12" sm="3" class="d-flex align-center justify-end">
+          <div class="text-body-1 font-weight-medium text-end">
+            <span class="text-caption me-2">Subtotal:</span>
+            {{ (item.quantity * item.price).toFixed(2) }}
+          </div>
         </v-col>
 
-        <v-col cols="1" class="text-right">
+        <v-col cols="12" sm="1" class="d-flex align-center justify-end">
           <v-btn
             icon="mdi-delete"
             variant="text"
@@ -125,6 +115,52 @@
             aria-label="Quitar producto"
             @click="removeProduct(index)"
           />
+        </v-col>
+
+        <!-- Second row: Warning box (inventory adjustment) spanning full width -->
+        <v-col cols="12">
+          <div
+            class="pa-2 mt-2"
+            style="
+              background-color: rgb(var(--v-theme-surface-container-low));
+              border: 1px solid rgb(var(--v-theme-outline-variant));
+              border-radius: 8px;
+            "
+          >
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <v-checkbox
+                v-model="item.updateQty"
+                label="Ajustar inventario"
+                density="compact"
+                hide-details
+                class="inventory-adjustment-checkbox"
+                style="font-size: 0.75rem;"
+              />
+              <v-tooltip location="right" open-on-hover>
+                <template #activator="{ props: activatorProps }">
+                  <v-icon
+                    icon="mdi-information-outline"
+                    size="small"
+                    color="primary"
+                    v-bind="activatorProps"
+                    style="cursor: help; margin-left: 4px;"
+                  />
+                </template>
+                <span style="white-space: nowrap; max-width: 300px"
+                  >Marcado: descuenta la cantidad vendida; al editar, solo aplica la diferencia.
+                  Desmarcado: el inventario no cambia.</span
+                >
+              </v-tooltip>
+              <span class="inventory-adjustment-details font-weight-medium" style="font-size: 0.6875rem; margin-left: auto;">
+                Stock después de guardar: <span class="font-weight-bold">{{ stockAfterSave(item) ?? 'no disponible' }}</span>
+              </span>
+            </div>
+          </div>
+        </v-col>
+
+        <!-- Divider between products (not after the last one) -->
+        <v-col v-if="index < sale.products.length - 1" cols="12" class="my-2">
+          <v-divider />
         </v-col>
       </v-row>
 
@@ -135,7 +171,7 @@
       </div>
     </v-card>
 
-    <v-textarea v-model="sale.note" label="Nota de la venta" rows="2" auto-grow />
+    <v-textarea v-model="sale.note" label="Nota de la venta" rows="2" auto-grow class="form-field-mobile" />
 
     <v-row>
       <v-col cols="12">
@@ -148,8 +184,7 @@
       </v-col>
     </v-row>
 
-    <v-card-actions class="mt-4">
-      <v-spacer />
+    <v-card-actions class="mt-4 form-actions-mobile">
       <v-btn text :disabled="saving" @click="emit('cancel')">Cancelar</v-btn>
       <v-btn
         color="primary"
@@ -162,7 +197,7 @@
     </v-card-actions>
   </v-form>
 
-  <v-dialog v-model="productDialog" max-width="600">
+  <v-dialog v-model="productDialog" max-width="600" fullscreen="sm">
     <v-card>
       <v-card-title>Agregar producto</v-card-title>
       <v-card-text>
@@ -184,7 +219,6 @@
   import { createProduct, getProducts, type Product } from '@/services/products.ts';
   import type { Sale } from '@/services/sales.ts';
   import { useToastStore } from '@/store/toast.ts';
-  import { getUser } from '@/services/admin-users.ts';
 
   const props = withDefaults(
     defineProps<{

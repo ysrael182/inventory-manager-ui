@@ -1,17 +1,21 @@
 // src/router/authGuard.ts
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
-
-function isAuthenticated(): boolean {
-  return !!localStorage.getItem('token'); // or use Pinia store
-}
+import { useAuthStore } from '@/store/auth';
+import { useToastStore } from '@/store/toast';
 
 export function authGuard(
   to: RouteLocationNormalized,
   from: RouteLocationNormalized,
   next: NavigationGuardNext
 ) {
-  if (to.meta.requiresAuth && !isAuthenticated()) {
+  const authStore = useAuthStore();
+  const toast = useToastStore();
+  
+  if (to.meta.requiresAuth && !authStore.isAuthenticated()) {
     next({ name: 'Login' });
+  } else if (to.meta.requiresAdmin && !authStore.hasRole('admin')) {
+    toast.show('No tienes permisos para acceder a esta página', 'error');
+    next({ name: 'Dashboard' });
   } else {
     next();
   }

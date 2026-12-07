@@ -46,6 +46,12 @@
           <v-btn color="accent" prepend-icon="mdi-ruler" @click="openUnitDialog" class="ml-2">
             Agregar Unidad
           </v-btn>
+          <v-btn color="info" prepend-icon="mdi-download" @click="handleExport" class="ml-2">
+            Descargar products en CSV
+          </v-btn>
+          <v-btn color="warning" prepend-icon="mdi-upload" @click="importDialog = true" class="ml-2">
+            Subir products en CSV
+          </v-btn>
         </v-toolbar>
       </template>
       <template v-slot:no-data>
@@ -59,19 +65,23 @@
       </template>
       <template v-slot:item.actions="{ item }">
         <v-btn
-          icon="mdi-pencil"
-          variant="text"
+          icon
+          size="small"
           color="primary"
-          aria-label="Editar producto"
           @click="editProduct(item)"
-        />
+          aria-label="Editar producto"
+        >
+          <v-icon>mdi-pencil</v-icon>
+        </v-btn>
         <v-btn
-          icon="mdi-delete"
-          variant="text"
+          icon
+          size="small"
           color="error"
-          aria-label="Eliminar producto"
           @click="deleteProduct(item.id)"
-        />
+          aria-label="Eliminar producto"
+        >
+          <v-icon>mdi-delete</v-icon>
+        </v-btn>
       </template>
     </v-data-table>
 
@@ -119,6 +129,32 @@
         </v-card-text>
       </v-card>
     </v-dialog>
+
+    <!-- Import CSV Dialog -->
+    <v-dialog v-model="importDialog" max-width="600">
+      <v-card>
+        <v-card-title>Subir products en CSV</v-card-title>
+        <v-card-text>
+          <div class="mb-4">
+            <p class="text-body-2 mb-2">Selecciona un archivo CSV con los productos a importar.</p>
+            <p class="text-caption text-grey">Columnas requeridas: name, identifier, price, qty, unit, unitAbbreviation</p>
+            <p class="text-caption text-grey">Columnas opcionales: description, attributes (JSON), providers (comma-separated)</p>
+          </div>
+          <v-file-input
+            accept=".csv"
+            show-size
+            counter
+            max-size="5000000"
+            placeholder="Selecciona un archivo CSV"
+            @change="handleImport"
+          />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="importDialog = false">Cancelar</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -133,7 +169,10 @@
     deleteProduct as deleteProductApi,
     updateProduct as updateProductApi,
     createProduct,
+    exportProducts,
+    importProducts,
     type Product,
+    type ImportResult,
   } from '@/services/products.ts';
   import {
     getProviders,
@@ -154,6 +193,7 @@
   const dialog = ref(false);
   const providerDialog = ref(false);
   const unitDialog = ref(false);
+  const importDialog = ref(false);
   const loading = ref(false);
   const products = ref<Product[]>([]);
   const searchOpen = ref(false);
@@ -264,6 +304,34 @@
   const onCancel = () => {
     dialog.value = false;
     editingProduct.value = null;
+  };
+
+  const handleExport = async (lang = 'es') => {
+    try {
+      await exportProducts(lang);
+      toast.show('Productos exportados correctamente', 'success');
+    } catch (error) {
+      console.error('Error exporting products:', error);
+      toast.show('Error al exportar los productos', 'error');
+    }
+  };
+
+  const handleImport = async (file: File) => {
+    try {
+      const result: ImportResult = await importProducts(file);
+      if (result.errors.length > 0) {
+        toast.show(`Importados: ${result.imported}, Omitidos: ${result.skipped}, Errores: ${result.errors.length}`, 'warning');
+        console.warn('Import errors:', result.errors);
+      } else {
+        toast.show(`Productos importados correctamente: ${result.imported}`, 'success');
+      }
+      // Refresh the product list
+      await fetchProducts();
+      importDialog.value = false;
+    } catch (error) {
+      console.error('Error importing products:', error);
+      toast.show('Error al importar los productos', 'error');
+    }
   };
 
   const openCreateDialog = () => {

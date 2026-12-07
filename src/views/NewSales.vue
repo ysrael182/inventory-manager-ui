@@ -1,12 +1,12 @@
 <template>
-  <v-container>
-    <div class="page-header table-page-header">
+  <v-container class="table-container">
+    <div class="page-header table-page-header page-header-responsive">
       <div>
-        <h1>Registrar venta</h1>
-        <p>Selecciona los productos y confirma los datos de la operación.</p>
+        <h1 class="text-h4 text-md-h5">Registrar venta</h1>
+        <p class="text-body-2">Selecciona los productos y confirma los datos de la operación.</p>
       </div>
     </div>
-    <v-card class="pa-6" elevation="4" max-width="800">
+    <v-card class="pa-6 card-mobile-full" elevation="4" max-width="800">
       <v-card-title class="text-h6">Registrar nueva venta</v-card-title>
       <v-card-text>
         <NewSaleForm :saving="savingSale" @create="addSale" @cancel="router.push('/sales')" />
@@ -107,3 +107,9 @@
     }
   }
 </script>
+
+<style scoped>
+  .table-container {
+    padding-top: 16px;
+  }
+</style>

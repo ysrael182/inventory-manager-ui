@@ -1,16 +1,17 @@
 <template>
-  <v-container>
-    <div class="page-header table-page-header">
+  <v-container class="table-container">
+    <div class="page-header table-page-header page-header-responsive">
       <div>
-        <h1>Compras</h1>
-        <p>Revisa los ingresos de inventario y su historial.</p>
+        <h1 class="text-h4 text-md-h5">Compras</h1>
+        <p class="text-body-2">Revisa los ingresos de inventario y su historial.</p>
       </div>
-      <v-btn color="primary" prepend-icon="mdi-plus" to="/purchases/new"> Nueva compra </v-btn>
+      <v-btn color="primary" prepend-icon="mdi-plus" to="/purchases/new" class="d-none d-sm-block"> Nueva compra </v-btn>
+      <v-btn color="primary" icon="mdi-plus" to="/purchases/new" class="d-sm-none" aria-label="Nueva compra" />
     </div>
     <v-card class="mb-4" variant="outlined">
       <v-card-title>Filtrar compras por fecha</v-card-title>
       <v-card-text>
-        <v-row align="center">
+        <v-row align="center" class="filter-row-mobile">
           <v-col cols="12" sm="5" md="4">
             <v-text-field
               v-model="startDate"
@@ -27,7 +28,7 @@
               hide-details="auto"
             />
           </v-col>
-          <v-col cols="12" sm="2" md="4" class="d-flex flex-wrap ga-2">
+          <v-col cols="12" sm="2" md="4" class="d-flex flex-wrap ga-2 filter-actions-mobile">
             <v-btn
               color="primary"
               :disabled="Boolean(dateFilterError) || loading"
@@ -51,10 +52,10 @@
       </v-card-text>
     </v-card>
 
-    <v-data-table :headers="headers" :items="purchases" class="elevation-2" :loading="loading">
+    <v-data-table :headers="headers" :items="purchases" class="elevation-2" :loading="loading" :mobile-breakpoint="600">
       <template v-slot:top>
         <v-toolbar flat>
-          <v-toolbar-title>Registro de compras</v-toolbar-title>
+          <v-toolbar-title class="d-none d-sm-block">Registro de compras</v-toolbar-title>
           <v-spacer />
         </v-toolbar>
       </template>
@@ -76,20 +77,24 @@
 
       <template v-slot:item.actions="{ item }">
         <v-btn
-          icon="mdi-pencil"
-          variant="text"
+          icon
+          size="small"
           color="primary"
-          aria-label="Editar compra"
           @click="editPurchase(item.id)"
-        />
+          aria-label="Editar compra"
+        >
+          <v-icon>mdi-pencil</v-icon>
+        </v-btn>
         <v-btn
-          icon="mdi-delete"
-          variant="text"
+          icon
+          size="small"
           color="error"
-          aria-label="Eliminar compra"
           :loading="deletingPurchaseId === item.id"
           @click="deletePurchase(item.id)"
-        />
+          aria-label="Eliminar compra"
+        >
+          <v-icon>mdi-delete</v-icon>
+        </v-btn>
       </template>
 
       <template v-slot:no-data>
@@ -189,3 +194,9 @@
 
   onMounted(fetchPurchases);
 </script>
+
+<style scoped>
+  .table-container {
+    padding-top: 16px;
+  }
+</style>

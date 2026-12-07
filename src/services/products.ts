@@ -72,3 +72,44 @@ export async function createProduct(
 ) {
   return api.post<Product>('/products', data);
 }
+
+// ===== EXPORT: GET /products/export/csv =====
+// Params: Accept-Language header (en|es|fr) - optional, defaults to 'en'
+// Response: CSV file download (blob)
+// Headers returned (localized): ID, Name, Identifier/SKU, Description, Price, Quantity, Stock Status, Unit, Unit Abbreviation, Attributes, Providers, Created At, Updated At
+export async function exportProducts(lang = 'en'): Promise<void> {
+  const response = await api.get('/products/export/csv', {
+    headers: { 'Accept-Language': lang },
+    responseType: 'blob',
+  });
+
+  const blob = response.data;
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `products-${lang}-${Date.now()}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+}
+
+// ===== IMPORT: POST /products/bulk/csv =====
+// Params: multipart/form-data with 'file' field (CSV file)
+// Required CSV columns: name, identifier, price, qty, unit, unitAbbreviation
+// Optional CSV columns: description, attributes (JSON string), providers (comma-separated names)
+// Response: { imported: number, errors: string[], skipped: number }
+export interface ImportResult {
+  imported: number;
+  errors: string[];
+  skipped: number;
+}
+
+export async function importProducts(file: File): Promise<ImportResult> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await api.post<ImportResult>('/products/bulk/csv', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
+}

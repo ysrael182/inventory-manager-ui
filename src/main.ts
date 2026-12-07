@@ -6,40 +6,17 @@ import { createPinia } from 'pinia';
 // Vuetify setup
 import 'vuetify/styles';
 import { createVuetify } from 'vuetify';
-import { es } from 'vuetify/locale';
 import './assets/main.css';
+import './assets/responsive.css';
 import '@mdi/font/css/materialdesignicons.css';
 
+// Vuetify plugins
+import { theme } from '@/plugins/vuetify/theme';
+import { locale } from '@/plugins/vuetify/locale';
+
 const vuetify = createVuetify({
-  theme: {
-    defaultTheme: 'light',
-    themes: {
-      light: {
-        colors: {
-          primary: '#2d67ad',
-          secondary: '#d59a50',
-          background: '#f4f7fb',
-          surface: '#ffffff',
-          error: '#c84f4f',
-          success: '#318369',
-          warning: '#d59a50',
-          info: '#4685a0',
-        },
-      },
-    },
-  },
-  locale: {
-    locale: 'es',
-    messages: {
-      es: {
-        ...es,
-        dataFooter: {
-          ...es.dataFooter,
-          itemsPerPageText: 'Artículos por página:',
-        },
-      },
-    },
-  },
+  theme,
+  locale,
 });
 
 const app = createApp(App);

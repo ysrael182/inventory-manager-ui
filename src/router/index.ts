@@ -9,6 +9,7 @@ import AddPurchaseForm from '../views/AddPurchaseForm.vue';
 import ReportPage from '../views/ReportPage.vue';
 import ProviderTable from '../views/ProviderTable.vue';
 import UnitTable from '../views/UnitTable.vue';
+import UserTable from '../views/UserTable.vue';
 import { authGuard } from './authGuard';
 
 const routes: Array<RouteRecordRaw> = [
@@ -47,6 +48,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true },
   },
   { path: '/reports', name: 'ReportPage', component: ReportPage, meta: { requiresAuth: true } },
+  {
+    path: '/users',
+    name: 'UserTable',
+    component: UserTable,
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
   { path: '/login', name: 'Login', component: Login },
 ];
 

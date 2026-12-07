@@ -1,12 +1,15 @@
 <template>
-  <v-container>
-    <div class="page-header">
+  <v-container class="dashboard-container">
+    <div class="page-header page-header-responsive">
       <div>
-        <h1 class="text-h4">Dashboard</h1>
+        <h1 class="text-h4 text-md-h5">Dashboard</h1>
         <p class="text-body-2 text-medium-emphasis mt-1">Resumen general de ventas e inventario.</p>
       </div>
-      <v-btn color="primary" prepend-icon="mdi-chart-box-outline" to="/reports">
+      <v-btn color="primary" prepend-icon="mdi-chart-box-outline" to="/reports" class="d-none d-sm-block">
         Ver reportes detallados
+      </v-btn>
+      <v-btn color="primary" prepend-icon="mdi-chart-box-outline" to="/reports" class="d-sm-none" icon>
+        <v-icon>mdi-chart-box-outline</v-icon>
       </v-btn>
     </div>
 
@@ -20,16 +23,16 @@
 
     <section v-else-if="!summaryError" aria-labelledby="summary-heading">
       <h2 id="summary-heading" class="text-h5 mb-4">Totales generales</h2>
-      <v-row>
-        <v-col v-for="stat in summaryCards" :key="stat.label" cols="12" sm="6" lg="4">
-          <v-card class="summary-card h-100" :color="stat.color" variant="tonal">
+      <v-row dense>
+        <v-col v-for="stat in summaryCards" :key="stat.label" cols="12" sm="6" lg="4" xl="3">
+          <v-card class="summary-card h-100 summary-card-mobile" :color="stat.color" variant="tonal">
             <v-card-text class="d-flex align-center justify-space-between ga-4">
               <div>
-                <div class="text-body-1 text-medium-emphasis">{{ stat.label }}</div>
-                <div class="text-h4 font-weight-bold mt-2">{{ stat.value }}</div>
+                <div class="text-body-2 text-medium-emphasis">{{ stat.label }}</div>
+                <div class="text-h5 font-weight-bold mt-1">{{ stat.value }}</div>
               </div>
-              <v-avatar :color="stat.color" variant="flat" size="52">
-                <v-icon :icon="stat.icon" size="28" />
+              <v-avatar :color="stat.color" variant="flat" size="48">
+                <v-icon :icon="stat.icon" size="24" />
               </v-avatar>
             </v-card-text>
           </v-card>
@@ -133,7 +136,17 @@
 </script>
 
 <style scoped>
+  .dashboard-container {
+    padding-top: 16px;
+  }
+
   .summary-card {
     min-height: 132px;
+  }
+
+  @media (max-width: 599px) {
+    .summary-card {
+      min-height: 100px;
+    }
   }
 </style>

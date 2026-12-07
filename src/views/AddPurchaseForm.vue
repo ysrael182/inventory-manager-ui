@@ -1,27 +1,28 @@
 <template>
-  <v-container>
-    <div class="page-header table-page-header">
+  <v-container class="table-container">
+    <div class="page-header table-page-header page-header-responsive">
       <div>
-        <h1>{{ isEditing ? 'Editar compra' : 'Registrar compra' }}</h1>
-        <p>Agrega los productos recibidos y configura el ajuste de stock.</p>
+        <h1 class="text-h4 text-md-h5">{{ isEditing ? 'Editar compra' : 'Registrar compra' }}</h1>
+        <p class="text-body-2">Agrega los productos recibidos y configura el ajuste de stock.</p>
       </div>
     </div>
-    <v-card class="pa-6" elevation="4" max-width="800">
+    <v-card class="pa-6 card-mobile-full" elevation="4" max-width="800">
       <v-card-title class="text-h6">{{
         isEditing ? 'Editar Compra' : 'Registrar Compra'
       }}</v-card-title>
 
       <v-card-text>
-        <v-form ref="formRef" v-model="valid" @submit.prevent="onSubmit">
+        <v-form ref="formRef" v-model="valid" @submit.prevent="onSubmit" class="form-field-mobile">
           <v-text-field
             v-model="form.purchaseDate"
             label="Fecha de compra"
             type="date"
             :rules="[rules.required]"
             required
+            class="form-field-mobile"
           />
 
-          <v-textarea v-model="form.note" label="Nota" rows="2" />
+          <v-textarea v-model="form.note" label="Nota" rows="2" class="form-field-mobile" />
 
           <v-select
             v-model="selectedProduct"
@@ -33,13 +34,14 @@
             :disabled="loadingProducts"
             no-data-text="No hay productos disponibles"
             @update:model-value="addProduct"
+            class="form-field-mobile"
           />
           <v-btn
             type="button"
             color="secondary"
             variant="text"
             prepend-icon="mdi-plus"
-            class="mb-4"
+            class="mb-4 form-field-mobile"
             @click="productDialog = true"
           >
             Crear producto
@@ -54,12 +56,17 @@
             :key="item.productId"
             variant="outlined"
             class="pa-4 mb-3"
+            style="background-color: #c8e6c9;"
           >
-            <v-row align="center">
-              <v-col cols="12" sm="4">
-                <div class="font-weight-medium">{{ item.name }}</div>
+            <v-row align="center" dense>
+              <v-col cols="12" sm="4" class="d-flex align-center">
+                <div>
+                  <div class="text-body-1 font-weight-medium">{{ item.name }}</div>
+                  <div class="text-caption">Unidad: {{ unitName(item) }}</div>
+                </div>
               </v-col>
-              <v-col cols="5" sm="3">
+
+              <v-col cols="12" sm="2" class="d-flex align-center">
                 <v-text-field
                   v-model.number="item.qty"
                   :label="`Cantidad (${unitName(item)})`"
@@ -68,71 +75,107 @@
                   step="1"
                   :rules="[rules.required, rules.positiveInteger]"
                   required
+                  density="compact"
+                  hide-details="auto"
+                  variant="filled"
+                  style="background-color: white;"
+                  class="form-field-mobile"
                 />
               </v-col>
-              <v-col cols="5" sm="3">
+
+              <v-col cols="12" sm="2" class="d-flex align-center">
                 <v-text-field
                   v-model.number="item.price"
-                  label="Precio unitario"
+                  label="Precio"
                   type="number"
                   min="0"
                   step="0.01"
-                  prefix="$"
                   :rules="[rules.required, rules.nonNegativeNumber]"
                   required
+                  density="compact"
+                  hide-details="auto"
+                  variant="filled"
+                  style="background-color: white;"
+                  class="form-field-mobile"
                 />
               </v-col>
-              <v-col cols="2" sm="2" class="text-right">
+
+              <v-col cols="12" sm="3" class="d-flex align-center justify-end">
+                <div class="text-body-1 font-weight-medium text-end">
+                  <span class="text-caption me-2">Subtotal:</span>
+                  {{ (item.qty * item.price).toFixed(2) }}
+                </div>
+              </v-col>
+
+              <v-col cols="12" sm="1" class="d-flex align-center justify-end">
                 <v-btn
                   icon="mdi-delete"
                   variant="text"
                   color="error"
+                  density="compact"
                   aria-label="Quitar producto"
                   @click="removeProduct(index)"
                 />
               </v-col>
             </v-row>
-            <v-alert
-              type="warning"
-              variant="tonal"
-              density="compact"
-              icon="mdi-information-outline"
-              class="pa-2"
+            <v-col cols="12">
+            <div
+              class="pa-2 mt-2"
+              style="
+                background-color: rgb(var(--v-theme-surface-container-low));
+                border: 1px solid rgb(var(--v-theme-outline-variant));
+                border-radius: 8px;
+              "
             >
-              <v-checkbox
-                v-model="item.updateQty"
-                label="Ajustar el stock actual según la cantidad comprada"
-                density="compact"
-                hide-details
-              />
-              <div class="purchase-inventory-details ml-8">
-                Marcado: en una compra nueva suma la cantidad al stock; al editar, aplica la
-                diferencia. Desmarcado: el stock actual no cambia.
-              </div>
-              <div class="purchase-inventory-details font-weight-medium ml-8 mt-1">
-                Stock estimado después de guardar:
-                <span class="font-weight-bold">
-                  {{ stockAfterSave(item) ?? 'no disponible' }}
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <v-checkbox
+                  v-model="item.updateQty"
+                  label="Ajustar inventario"
+                  density="compact"
+                  hide-details
+                  class="inventory-adjustment-checkbox"
+                  style="font-size: 0.75rem;"
+                />
+                <v-tooltip location="right" open-on-hover>
+                  <template #activator="{ props: activatorProps }">
+                    <v-icon
+                      icon="mdi-information-outline"
+                      size="small"
+                      color="primary"
+                      v-bind="activatorProps"
+                      style="cursor: help; margin-left: 4px;"
+                    />
+                  </template>
+                  <span style="white-space: nowrap; max-width: 300px"
+                    >Marcado: suma la cantidad comprada al stock; al editar, solo aplica la
+                    diferencia. Desmarcado: el stock no cambia.</span
+                  >
+                </v-tooltip>
+                <span class="purchase-inventory-details font-weight-medium" style="font-size: 0.6875rem; margin-left: auto;">
+                  Stock después de guardar: <span class="font-weight-bold">{{ stockAfterSave(item) ?? 'no disponible' }}</span>
                 </span>
               </div>
-            </v-alert>
+            </div>
+          </v-col>
           </v-card>
 
-          <v-btn
-            type="submit"
-            color="primary"
-            class="mt-4"
-            :loading="submitting"
-            :disabled="!form.items.length"
-          >
-            {{ isEditing ? 'Guardar Cambios' : 'Registrar Compra' }}
-          </v-btn>
-          <v-btn class="mt-4 ml-2" variant="text" to="/purchases"> Cancelar </v-btn>
+          <div class="form-actions-mobile">
+            <v-btn
+              type="submit"
+              color="primary"
+              class="mt-4"
+              :loading="submitting"
+              :disabled="!form.items.length"
+            >
+              {{ isEditing ? 'Guardar Cambios' : 'Registrar Compra' }}
+            </v-btn>
+            <v-btn class="mt-4" variant="text" to="/purchases"> Cancelar </v-btn>
+          </div>
         </v-form>
       </v-card-text>
     </v-card>
 
-    <v-dialog v-model="productDialog" max-width="600">
+    <v-dialog v-model="productDialog" max-width="600" fullscreen="sm">
       <v-card>
         <v-card-title>Agregar producto</v-card-title>
         <v-card-text>
@@ -369,8 +412,17 @@
 </script>
 
 <style scoped>
+  .table-container {
+    padding-top: 16px;
+  }
+
   .purchase-inventory-details {
     font-size: 0.6875rem;
     line-height: 1rem;
+  }
+
+  .inventory-adjustment-checkbox :deep(.v-label) {
+    color: rgb(var(--v-theme-on-surface));
+    opacity: 1;
   }
 </style>
