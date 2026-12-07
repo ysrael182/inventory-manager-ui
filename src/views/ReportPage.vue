@@ -188,15 +188,20 @@
         <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
           <span>Ventas por producto</span>
           <v-btn
-            prepend-icon="mdi-download"
+            color="primary"
             variant="outlined"
+            size="large"
             :disabled="productRows.length === 0"
             @click="downloadProductsCsv"
             class="d-none d-sm-block"
           >
+            <template #prepend>
+              <v-icon>mdi-download</v-icon>
+            </template>
             Descargar CSV
           </v-btn>
           <v-btn
+            color="primary"
             icon="mdi-download"
             variant="outlined"
             :disabled="productRows.length === 0"
@@ -233,15 +238,20 @@
         <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
           <span>Historial de ventas del producto</span>
           <v-btn
-            prepend-icon="mdi-download"
+            color="primary"
             variant="outlined"
+            size="large"
             :disabled="historyLoading || historyRows.length === 0"
             @click="downloadHistoryCsv"
             class="d-none d-sm-block"
           >
+            <template #prepend>
+              <v-icon>mdi-download</v-icon>
+            </template>
             Descargar CSV
           </v-btn>
           <v-btn
+            color="primary"
             icon="mdi-download"
             variant="outlined"
             :disabled="historyLoading || historyRows.length === 0"
@@ -307,15 +317,20 @@
         <v-card-title class="d-flex align-center justify-space-between ga-2 flex-wrap">
           <span>Ventas por usuario / cajero</span>
           <v-btn
-            prepend-icon="mdi-download"
+            color="primary"
             variant="outlined"
+            size="large"
             :disabled="userRows.length === 0"
             @click="downloadUsersCsv"
             class="d-none d-sm-block"
           >
+            <template #prepend>
+              <v-icon>mdi-download</v-icon>
+            </template>
             Descargar CSV
           </v-btn>
           <v-btn
+            color="primary"
             icon="mdi-download"
             variant="outlined"
             :disabled="userRows.length === 0"

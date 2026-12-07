@@ -13,10 +13,11 @@ export function authGuard(
   
   if (to.meta.requiresAuth && !authStore.isAuthenticated()) {
     next({ name: 'Login' });
+    return;
   } else if (to.meta.requiresAdmin && !authStore.hasRole('admin')) {
     toast.show('No tienes permisos para acceder a esta página', 'error');
     next({ name: 'Dashboard' });
-  } else {
-    next();
+    return;
   }
+  next();
 }

@@ -6,8 +6,13 @@ export interface User {
   role: string;
 }
 
+function isValidToken(token: string): boolean {
+  return token && token !== 'undefined' && token !== 'null' && token.length > 10;
+}
+
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref<string>(localStorage.getItem('token') || '');
+  const initialToken = localStorage.getItem('token') || '';
+  const token = ref<string>(isValidToken(initialToken) ? initialToken : '');
   const user = ref<User | null>(null);
 
   // Initialize user from localStorage on app start
@@ -35,7 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function isAuthenticated(): boolean {
-    return !!token.value;
+    return isValidToken(token.value);
   }
 
   function hasRole(role: string): boolean {

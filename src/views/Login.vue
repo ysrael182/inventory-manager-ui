@@ -57,10 +57,13 @@
 
 <script setup lang="ts">
   import { ref } from 'vue';
+  import { useRouter } from 'vue-router';
   import type { VForm } from 'vuetify/components';
   import { useToastStore } from '../store/toast';
   import { useAuthStore } from '../store/auth';
   import { login } from '@/services/admin-users.ts';
+
+  const router = useRouter();
 
   const form = ref<VForm | null>(null);
   const username = ref('');
@@ -82,14 +85,14 @@
       try {
         const response = await login(username.value, password.value);
         console.log('Login response:', response);
+        console.log('Login response.data:', response.data);
         if (response.status === 200) {
-          const { token, user } = response.data;
+          const { accessToken: token, user } = response.data;
           authStore.setAuth(token, user);
 
           useToast.show('Login successful!', 'success');
 
-          // Redirect to dashboard or another page
-          window.location.href = '/';
+          router.push('/');
         } else {
           useToast.show('Login failed. Please check your credentials and try again.', 'error');
         }

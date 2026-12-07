@@ -20,7 +20,7 @@ const vuetify = createVuetify({
 });
 
 const app = createApp(App);
-app.use(router);
 app.use(createPinia());
+app.use(router);
 app.use(vuetify);
 app.mount('#app');
