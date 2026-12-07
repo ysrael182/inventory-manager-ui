@@ -3,20 +3,33 @@
     app
     :permanent="!isMobile"
     :temporary="isMobile"
-    v-model="drawer"
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)"
     class="app-sidebar"
     :width="isMobile ? 280 : 248"
     location="start"
     open-on-hover
   >
-    <div class="sidebar-profile">
-      <v-avatar color="primary" size="44">
-        <v-icon icon="mdi-account-outline" size="24" />
-      </v-avatar>
-      <div>
-        <strong>Administración</strong>
-        <span>Sesión activa</span>
+    <div class="sidebar-header">
+      <div class="sidebar-profile">
+        <v-avatar color="primary" size="44">
+          <v-icon icon="mdi-account-outline" size="24" />
+        </v-avatar>
+        <div>
+          <strong>Administración</strong>
+          <span>Sesión activa</span>
+        </div>
       </div>
+      <v-btn
+        v-if="isMobile && modelValue"
+        icon
+        variant="text"
+        class="sidebar-close-btn"
+        aria-label="Cerrar menú"
+        @click="emit('update:modelValue', false)"
+      >
+        <v-icon>mdi-close</v-icon>
+      </v-btn>
     </div>
 
     <v-list nav class="sidebar-navigation">
@@ -42,12 +55,19 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { computed } from 'vue';
   import { useDisplay } from 'vuetify';
+
+  const props = defineProps<{
+    modelValue: boolean
+  }>();
+
+  const emit = defineEmits<{
+    (e: 'update:modelValue', value: boolean): void
+  }>();
 
   const display = useDisplay();
   const isMobile = computed(() => display.xs.value || display.sm.value);
-  const drawer = ref(true);
 
   const isAuthenticated = computed(() => !!localStorage.getItem('token'));
 
@@ -58,7 +78,20 @@
 
   function closeDrawer() {
     if (isMobile.value) {
-      drawer.value = false;
+      emit('update:modelValue', false);
     }
   }
 </script>
+
+<style scoped>
+  .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .sidebar-close-btn {
+    margin-top: 8px;
+  }
+</style>

@@ -31,7 +31,7 @@
       class="mb-4 form-field-mobile"
       @click="productDialog = true"
     >
-      Agregar producto
+      Crear nuevo producto
     </v-btn>
 
     <v-alert v-if="sale.products.length === 0" type="info" variant="tonal" class="mb-4">

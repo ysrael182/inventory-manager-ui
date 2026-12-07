@@ -7,10 +7,10 @@
           icon
           variant="text"
           class="d-lg-none"
-          aria-label="Abrir menú"
-          @click="drawer = true"
+          :aria-label="drawer ? 'Cerrar menú' : 'Abrir menú'"
+          @click="drawer = !drawer"
         >
-          <v-icon>mdi-menu</v-icon>
+          <v-icon>{{ drawer ? 'mdi-close' : 'mdi-menu' }}</v-icon>
         </v-btn>
       </template>
 
@@ -28,7 +28,7 @@
     </v-app-bar>
 
     <!-- Sidebar -->
-    <Sidebar v-if="!isLoginPage" />
+    <Sidebar v-if="!isLoginPage" v-model="drawer" />
 
     <!-- Main content -->
     <v-main>

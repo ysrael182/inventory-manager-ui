@@ -32,26 +32,69 @@
             aria-label="Buscar productos"
             @click="searchOpen = true"
           />
-          <v-btn color="primary" prepend-icon="mdi-plus" @click="openCreateDialog">
+          <v-btn color="primary" prepend-icon="mdi-plus" @click="openCreateDialog" class="mr-2">
             Agregar Producto
           </v-btn>
-          <v-btn
-            color="secondary"
-            prepend-icon="mdi-truck"
-            @click="openProviderDialog"
-            class="ml-2"
-          >
-            Agregar Proveedor
-          </v-btn>
-          <v-btn color="accent" prepend-icon="mdi-ruler" @click="openUnitDialog" class="ml-2">
-            Agregar Unidad
-          </v-btn>
-          <v-btn color="info" prepend-icon="mdi-download" @click="handleExport" class="ml-2">
-            Descargar products en CSV
-          </v-btn>
-          <v-btn color="warning" prepend-icon="mdi-upload" @click="importDialog = true" class="ml-2">
-            Subir products en CSV
-          </v-btn>
+
+          <!-- Agregar más (Provider, Unit) -->
+          <div class="ml-2">
+            <v-menu>
+              <template v-slot:activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  color="secondary"
+                  prepend-icon="mdi-plus-circle-outline"
+                  variant="outlined"
+                >
+                  Agregar más
+                </v-btn>
+              </template>
+              <v-list>
+                <v-list-item @click="openProviderDialog">
+                  <v-list-item-title>
+                    <v-icon start>mdi-truck</v-icon>
+                    Agregar Proveedor
+                  </v-list-item-title>
+                </v-list-item>
+                <v-list-item @click="openUnitDialog">
+                  <v-list-item-title>
+                    <v-icon start>mdi-ruler</v-icon>
+                    Agregar Unidad
+                  </v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </div>
+
+          <!-- Importar/Exportar -->
+          <div class="ml-4">
+            <v-menu>
+            <template v-slot:activator="{ props }">
+              <v-btn
+                v-bind="props"
+                color="info"
+                prepend-icon="mdi-import-export"
+                variant="outlined"
+              >
+                Importar / Exportar
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item @click="handleExport">
+                <v-list-item-title>
+                  <v-icon start>mdi-download</v-icon>
+                  Descargar CSV
+                </v-list-item-title>
+              </v-list-item>
+              <v-list-item @click="importDialog = true">
+                <v-list-item-title>
+                  <v-icon start>mdi-upload</v-icon>
+                  Subir CSV
+                </v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </div>
         </v-toolbar>
       </template>
       <template v-slot:no-data>
